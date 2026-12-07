@@ -6,8 +6,8 @@
 (function () {
   'use strict';
 
-  const SF_WASM_WORKER = 'stockfish/sf10/stockfish.wasm.net.js';
-  const SF_ASM_WORKER = 'stockfish/sf10/stockfish.js';
+  const SF_WASM_WORKER = 'stockfish.wasm.net.js';
+  const SF_ASM_WORKER = 'stockfish.js';
 
   function timeout(ms, message) {
     return new Promise((resolve, reject) => {
