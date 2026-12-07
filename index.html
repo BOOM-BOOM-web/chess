@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Free Chess — play, review &amp; online multiplayer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="defs" aria-hidden="true" focusable="false">
+    <defs id="pieceDefs"></defs>
+  </svg>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 45 45"><use href="#p-wN"></use></svg>
+        </span>
+        <div class="brand-text">
+          <h1>Chess</h1>
+          <p>Free &middot; play &amp; game review</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btnReviewTop" class="btn accent compact" type="button">Game review</button>
+        <button id="btnFlip" class="btn ghost compact" type="button" aria-pressed="false">Flip board</button>
+        <button id="btnNew" class="btn primary compact" type="button">New game</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="board-col" aria-label="Game board">
+        <div class="board-wrap">
+          <div class="evalbar" id="evalbar" hidden>
+            <div class="evalbar-fill" id="evalbarFill"></div>
+            <span class="evalbar-num" id="evalbarNum"></span>
+          </div>
+          <div class="board-frame">
+            <div class="board" id="board" role="grid" aria-label="Chess board"></div>
+            <svg class="arrows" id="arrows" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel" id="panel" aria-label="Game information">
+        <section class="card status-card" id="statusCard">
+          <div class="turn-line">
+            <span class="turn-dot w" id="turnDot" aria-hidden="true"></span>
+            <span id="turnText" aria-live="polite">White to move</span>
+          </div>
+          <div class="result" id="resultText" hidden></div>
+
+          <div class="clocks" id="clocks">
+            <div class="clock active" id="clockW">
+              <span class="clock-side">White</span>
+              <span class="clock-time" id="timeW">10:00</span>
+            </div>
+            <div class="clock" id="clockB">
+              <span class="clock-side">Black</span>
+              <span class="clock-time" id="timeB">10:00</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" id="capturedCard">
+          <h2>Captured pieces</h2>
+          <div class="cap-row">
+            <span class="cap-label">White</span>
+            <div class="cap-pieces" id="capW"></div>
+            <span class="cap-score" id="scoreW"></span>
+          </div>
+          <div class="cap-row">
+            <span class="cap-label">Black</span>
+            <div class="cap-pieces" id="capB"></div>
+            <span class="cap-score" id="scoreB"></span>
+          </div>
+        </section>
+
+        <section class="card moves-card" id="movesCard">
+          <h2>Moves</h2>
+          <ol class="moves" id="moves"></ol>
+        </section>
+
+        <section class="card controls" id="controlsCard">
+          <label class="field" for="modeSelect">
+            <span>Opponent</span>
+            <select id="modeSelect">
+              <option value="two" selected>Second player</option>
+              <option value="computer">Computer (Stockfish)</option>
+              <option value="online">Online (invite code)</option>
+            </select>
+          </label>
+
+          <div class="ai-options" id="aiOptions" hidden>
+            <label class="field" for="sideSelect">
+              <span>You play</span>
+              <select id="sideSelect">
+                <option value="w" selected>White</option>
+                <option value="b">Black</option>
+              </select>
+            </label>
+            <label class="field" for="levelSelect">
+              <span>Strength</span>
+              <select id="levelSelect">
+                <option value="easy">Easy</option>
+                <option value="normal" selected>Normal</option>
+                <option value="hard">Hard</option>
+              </select>
+            </label>
+            <p class="engine-line" id="engineInfo" aria-live="polite"></p>
+          </div>
+
+          <div class="online-options" id="onlineOptions" hidden>
+            <label class="field" for="onlineSide">
+              <span>You play (host)</span>
+              <select id="onlineSide">
+                <option value="w" selected>White</option>
+                <option value="b">Black</option>
+                <option value="random">Random</option>
+              </select>
+            </label>
+            <div class="online-btns">
+              <button id="btnHost" class="btn primary" type="button">Create game</button>
+              <button id="btnJoinToggle" class="btn ghost" type="button">Join with code</button>
+            </div>
+            <div class="join-row" id="joinRow" hidden>
+              <input id="joinCode" class="code-input" maxlength="8" placeholder="code"
+                autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Game code">
+              <button id="btnJoin" class="btn accent" type="button">Connect</button>
+            </div>
+            <div class="room-row" id="roomRow" hidden>
+              <span class="room-label">Room code</span>
+              <button id="roomCode" class="code-chip" type="button" title="Click to copy the invite link">—</button>
+              <button id="btnCancelRoom" class="icon-btn" type="button" aria-label="Cancel room">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+            <p class="online-status" id="onlineStatus" aria-live="polite"></p>
+            <p class="hint">The host's clock setting is used. Games are direct browser-to-browser (peer-to-peer).</p>
+          </div>
+
+          <label class="field" for="clockSelect">
+            <span>Clock</span>
+            <select id="clockSelect">
+              <option value="0">No clock</option>
+              <option value="3">3 minutes</option>
+              <option value="5">5 minutes</option>
+              <option value="10" selected>10 minutes</option>
+              <option value="15">15 minutes</option>
+              <option value="30">30 minutes</option>
+            </select>
+          </label>
+          <p class="hint">Mode, side and clock apply when a new game starts.</p>
+          <div class="button-row">
+            <button id="btnUndo" class="btn" type="button">Undo move</button>
+            <button id="btnResign" class="btn danger" type="button" hidden>Resign</button>
+            <button id="btnDraw" class="btn" type="button" hidden>Offer draw</button>
+            <button id="btnRematch" class="btn primary" type="button" hidden>Rematch</button>
+          </div>
+          <button id="btnReview" class="btn review-btn" type="button">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 13.5h13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3.5 13V8.6m4.5 4.4V5.2m4.5 7.8V1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Game review
+          </button>
+        </section>
+
+        <section class="card review-card" id="reviewCard" hidden>
+          <div class="rtitle-row">
+            <h2>Game review</h2>
+            <button id="btnReviewClose" class="icon-btn" type="button" aria-label="Exit review">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+
+          <div class="rhead" id="reviewHead">
+            <span class="rh-icon" id="reviewIcon" aria-hidden="true"></span>
+            <span class="rh-text" id="reviewText">Analyzing…</span>
+            <span class="rh-eval" id="reviewEval"></span>
+          </div>
+
+          <div class="rprog" id="reviewProg" hidden>
+            <div class="rprog-bar-track"><div class="rprog-bar" id="reviewBar"></div></div>
+            <p class="rprog-text" id="reviewProgText">Preparing analysis…</p>
+          </div>
+
+          <div class="rlist" id="reviewMoves" aria-label="Reviewed moves"></div>
+
+          <canvas class="rgraph" id="reviewGraph" height="118" aria-label="Evaluation graph"></canvas>
+
+          <div class="rnav">
+            <button id="navFirst" class="icon-btn nav" type="button" aria-label="First move">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3.5v9M12.5 3.5 7 8l5.5 4.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button id="navPrev" class="icon-btn nav" type="button" aria-label="Previous move">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button id="navNext" class="icon-btn nav" type="button" aria-label="Next move">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button id="navLast" class="icon-btn nav" type="button" aria-label="Last move">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12 3.5v9M3.5 3.5 9 8l-5.5 4.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <p class="hint rhint">Use ← → to step through the review. Click a move or the graph to jump.</p>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="foot">
+      <p>Click a piece, then a highlighted square. <kbd>N</kbd> new game &middot; <kbd>U</kbd> undo &middot; <kbd>F</kbd> flip board</p>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="promoModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="promoTitle">
+      <h2 id="promoTitle">Promote pawn to</h2>
+      <div class="promo-grid" id="promoChoices"></div>
+      <button class="btn ghost promo-cancel" id="promoCancel" type="button">Cancel</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="offerModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="offerText">
+      <h2 id="offerText">Offer</h2>
+      <div class="button-row center">
+        <button id="offerAccept" class="btn primary" type="button">Accept</button>
+        <button id="offerDecline" class="btn ghost" type="button">Decline</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="pieces.js"></script>
+  <script src="engine.js"></script>
+  <script src="ai.js"></script>
+  <script src="review.js"></script>
+  <script src="uci.js"></script>
+  <script src="net.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
